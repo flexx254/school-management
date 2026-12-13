@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://YOUR-SCHOOL-BACKEND.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <section class="hero">
+    <div>
+      <h1>Small classes.<br>Big questions.</h1>
+      <p>Greenfield Academy teaches children aged 5–16 in classes of 20 or fewer, so every student is known by name.</p>
+      <div class="actions">
+        <a href="about.html" class="btn-dark btn">Visit the school</a>
+        <a href="news.html" class="btn-yellow btn">Read the news</a>
+      </div>
+    </div>
+    <div class="timetable" aria-label="Sample weekly timetable">
+      <div class="days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+      <div class="cells" id="cells"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Latest news</h2><a href="news.html">All news</a></div>
+    <div class="cards" id="newsList"><p class="muted">Loading…</p></div>
+  </section>
+
+  <section id="teachersSection" hidden>
+    <h2>Meet some of our teachers</h2>
+    <ul class="teachers" id="teacherList"></ul>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/home.js" defer></script>
+</body>
+                                                                                </html>
