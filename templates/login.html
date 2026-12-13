@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Staff sign in{% endblock %}
+{% block content %}
+<form method="post" class="max-w-sm mx-auto bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+  <h1 class="font-display font-bold text-2xl">Staff sign in</h1>
+  <label class="block text-sm font-medium">Email<input name="email" type="email" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+  <label class="block text-sm font-medium">Password<input name="password" type="password" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+  <button class="w-full rounded-full bg-ink text-white py-2.5 font-semibold">Sign in</button>
+</form>
+{% endblock %}
