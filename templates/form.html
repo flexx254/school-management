@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<form method="post" class="max-w-lg bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+  <h1 class="font-display font-bold text-2xl">{{ 'Edit' if row else 'Add' }} {{ cfg.title|lower }}</h1>
+  {% for f in cfg.fields %}
+  <label class="block text-sm font-medium">{{ f.replace('_',' ')|capitalize }}
+    {% if f == 'body' %}<textarea name="{{ f }}" rows="6" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">{{ row.get(f) or '' }}</textarea>
+    {% else %}<input name="{{ f }}" value="{{ row.get(f) or '' }}" {{ 'required' if loop.first }} class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">{% endif %}
+  </label>
+  {% endfor %}
+  <div class="flex gap-3"><button class="rounded-full bg-ink text-white px-6 py-2.5 font-semibold">Save</button><a href="{{ url_for('list_view', res=res) }}" class="px-4 py-2.5 text-slate2">Cancel</a></div>
+</form>
+{% endblock %}
