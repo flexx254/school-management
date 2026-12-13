@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}News · {{ school }}{% endblock %}
+{% block content %}
+<h1 class="font-display font-extrabold text-4xl">News</h1>
+<div class="mt-6 space-y-4 max-w-2xl">
+{% for n in news %}<article class="bg-white rounded-xl p-5 border border-slate-200"><p class="text-xs text-slate2">{{ n.created_at[:10] }}</p><h2 class="font-display font-bold text-xl mt-1">{{ n.title }}</h2><p class="mt-2 text-slate2 whitespace-pre-line">{{ n.body }}</p></article>
+{% else %}<p class="text-slate2">Nothing posted yet.</p>{% endfor %}
+</div>
+{% endblock %}
