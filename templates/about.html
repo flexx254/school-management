@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}About · {{ school }}{% endblock %}
+{% block content %}
+<h1 class="font-display font-extrabold text-4xl">About {{ school }}</h1>
+<div class="mt-6 grid md:grid-cols-2 gap-10">
+  <p class="text-lg text-slate2 max-w-prose">Replace this text with your school's story, values and admissions information. Keep it short: parents mostly want to know who you are, what a day looks like and how to apply.</p>
+  <dl class="bg-white rounded-xl border border-slate-200 p-6 space-y-3 text-sm">
+    <div><dt class="font-semibold">Address</dt><dd class="text-slate2">12 School Lane</dd></div>
+    <div><dt class="font-semibold">Office hours</dt><dd class="text-slate2">Monday to Friday, 8:00–16:00</dd></div>
+    <div><dt class="font-semibold">Contact</dt><dd class="text-slate2">office@school.example · 555-0142</dd></div>
+  </dl>
+</div>
+{% endblock %}
