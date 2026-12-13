@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ school }}{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{ink:'#1B2A4A',chalk:'#2F6F5E',bus:'#F5B700',mist:'#F2F5F9',slate2:'#5B6578'},fontFamily:{display:['Bricolage Grotesque','sans-serif'],sans:['Public Sans','sans-serif']}}}}</script>
+<style>a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #F5B700;outline-offset:2px}</style>
+</head>
+<body class="bg-mist text-ink font-sans antialiased">
+<header class="bg-white border-b border-slate-200">
+  <nav class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4 flex-wrap">
+    <a href="{{ url_for('home') }}" class="font-display font-extrabold text-xl">{{ school }}</a>
+    <div class="flex items-center gap-5 text-sm font-medium">
+      <a href="{{ url_for('about') }}" class="hover:text-chalk">About</a>
+      <a href="{{ url_for('news') }}" class="hover:text-chalk">News</a>
+      {% if user %}
+        <a href="{{ url_for('dashboard') }}" class="rounded-full bg-ink text-white px-4 py-2">Staff area</a>
+        <a href="{{ url_for('logout') }}" class="text-slate2">Sign out</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="rounded-full border border-ink px-4 py-2 hover:bg-ink hover:text-white">Staff sign in</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+{% with msgs = get_flashed_messages() %}{% if msgs %}
+<div class="max-w-6xl mx-auto px-5 mt-4"><div class="rounded-lg bg-bus/20 border border-bus px-4 py-3 text-sm" role="status">{{ msgs[0] }}</div></div>
+{% endif %}{% endwith %}
+<main class="max-w-6xl mx-auto px-5 py-10">{% block content %}{% endblock %}</main>
+<footer class="border-t border-slate-200 bg-white"><div class="max-w-6xl mx-auto px-5 py-6 text-sm text-slate2">© {{ school }}. 12 School Lane · office@school.example · 555-0142</div></footer>
+</body></html>
