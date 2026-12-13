@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff sign in · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <form class="form-card" id="loginForm" novalidate>
+    <h1>Staff sign in</h1>
+    <p class="msg error" id="msg" role="alert" hidden></p>
+    <label class="field">Email
+      <input type="email" id="email" autocomplete="username" maxlength="254" required>
+    </label>
+    <label class="field">Password
+      <input type="password" id="password" autocomplete="current-password" maxlength="72" required>
+    </label>
+    <button type="submit" class="btn btn-dark" id="loginBtn">Sign in</button>
+  </form>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/login.js" defer></script>
+</body>
+</html>
