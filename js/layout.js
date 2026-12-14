@@ -25,7 +25,11 @@
   }, "☰"));
 
   const nav = el("nav", { id: "navMenu" });
-  nav.append(link("About", "about.html"), link("News", "news.html"));
+  nav.append(
+    link("About", "about.html"),
+    link("Classes", "classes.html"),
+    link("News", "news.html")
+  );
   if (loggedIn) {
     nav.append(link("Staff area", "dashboard.html", "btn-outline"));
     const out = el("button", { class: "theme-btn", id: "signOut", type: "button" }, "Sign out");
