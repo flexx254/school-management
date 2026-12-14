@@ -12,7 +12,10 @@ const CONFIG = {
     ["name", "Class name", "text", true, 100], ["teacher", "Teacher", "text", false, 100],
     ["room", "Room", "text", false, 30], ["schedule", "Schedule", "text", false, 100]] },
   news: { title: "News", noun: "post", fields: [
-    ["title", "Title", "text", true, 150], ["body", "Body", "textarea", false, 2000]] }
+    ["title", "Title", "text", true, 150], ["body", "Body", "textarea", false, 2000]] },
+  terms: { title: "Terms", noun: "term", fields: [
+    ["name", "Term name", "text", true, 60], ["start_date", "Opening day", "date", true, 10],
+    ["end_date", "Closing day", "date", true, 10]] }
 };
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -97,12 +100,16 @@ function render() {
     edit.className = "btn btn-outline btn-small";
     edit.textContent = "Edit";
     edit.addEventListener("click", () => openForm(r));
-        if (res === "classes") {
+    if (res === "classes") {
       const ro = document.createElement("a");
       ro.href = "roster.html?c=" + r.id;
       ro.className = "btn btn-outline btn-small";
       ro.textContent = "Students";
-      act.append(ro, " ");
+      const at = document.createElement("a");
+      at.href = "attendance.html?c=" + r.id;
+      at.className = "btn btn-outline btn-small";
+      at.textContent = "Attendance";
+      act.append(ro, " ", at, " ");
     }
     act.appendChild(edit);
     if (admin) {
