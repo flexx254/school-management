@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title" id="title">Manage</h1>
+  <nav class="tabs" id="tabs" aria-label="Record types"></nav>
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <section id="listView">
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Search" aria-label="Search">
+      <button class="btn btn-yellow" id="addBtn" type="button">Add</button>
+    </div>
+    <div class="table-wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  </section>
+
+  <section id="formView" hidden>
+    <form class="form-card" id="form" novalidate>
+      <h2 id="formTitle"></h2>
+      <div id="fields"></div>
+      <div class="form-actions">
+        <button class="btn btn-dark" id="saveBtn" type="submit">Save</button>
+        <button class="btn btn-outline" id="cancelBtn" type="button">Cancel</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/manage.js" defer></script>
+</body>
+  </html>
