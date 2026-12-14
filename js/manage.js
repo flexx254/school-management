@@ -97,6 +97,13 @@ function render() {
     edit.className = "btn btn-outline btn-small";
     edit.textContent = "Edit";
     edit.addEventListener("click", () => openForm(r));
+        if (res === "classes") {
+      const ro = document.createElement("a");
+      ro.href = "roster.html?c=" + r.id;
+      ro.className = "btn btn-outline btn-small";
+      ro.textContent = "Students";
+      act.append(ro, " ");
+    }
     act.appendChild(edit);
     if (admin) {
       const del = document.createElement("button");
