@@ -109,7 +109,11 @@ function render() {
       at.href = "attendance.html?c=" + r.id;
       at.className = "btn btn-outline btn-small";
       at.textContent = "Attendance";
-      act.append(ro, " ", at, " ");
+      const hw = document.createElement("a");
+      hw.href = "homework.html?c=" + r.id;
+      hw.className = "btn btn-outline btn-small";
+      hw.textContent = "Homework";
+      act.append(ro, " ", at, " ", hw, " ");
     }
     act.appendChild(edit);
     if (admin) {
