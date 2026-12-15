@@ -2,15 +2,20 @@ requireLogin();
 
 const $ = (id) => document.getElementById(id);
 
-// Only used to redirect. The server enforces the real rule on every route.
-function isAdmin() {
+// Only used to show a message. The server enforces the real rule on every route.
+function myRole() {
   try {
     let p = schoolToken().split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     p += "=".repeat((4 - (p.length % 4)) % 4);
-    return JSON.parse(atob(p)).role === "admin";
-  } catch (e) { return false; }
+    return JSON.parse(atob(p)).role || "unknown";
+  } catch (e) { return "unknown"; }
 }
-if (!isAdmin()) location.replace("dashboard.html");
+if (myRole() !== "admin") {
+  document.getElementById("main").textContent =
+    "This page is for admins. You are signed in as: " + myRole() +
+    ". An admin can change your role. After that, sign out and sign in again.";
+  throw new Error("Not an admin");
+}
 
 function show(text, isError) {
   const m = $("msg");
