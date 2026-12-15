@@ -114,3 +114,6 @@ footer{border-top:1px solid var(--border);background:var(--surface);padding:20px
 
 .pct{font-weight:700}
 .pct.low{color:var(--danger)}
+td.wrap{white-space:normal;max-width:none;overflow:visible}
+.check{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.85rem;font-weight:500}
+.check input{width:auto;margin:0}
