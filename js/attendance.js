@@ -5,6 +5,7 @@ const cid = parseInt(new URLSearchParams(location.search).get("c"), 10);
 if (!Number.isInteger(cid)) location.replace("manage.html?r=classes");
 
 const STATUS = [["present", "Present"], ["late", "Late"], ["absent", "Absent"]];
+let refs = [];
 
 function show(text, isError) {
   const m = $("msg");
@@ -36,6 +37,20 @@ function emptyRow(tbody, cols, text) {
   tbody.appendChild(tr);
 }
 
+function cell(v, cls) {
+  const td = document.createElement("td");
+  td.textContent = String(v);
+  if (cls) td.className = cls;
+  return td;
+}
+
+// ----- register -----
+function syncRow(ref) {
+  const st = ref.sel.value;
+  ref.reason.hidden = st === "present";
+  ref.permWrap.hidden = st !== "absent";
+}
+
 async function loadRegister() {
   const day = $("day").value;
   if (!day) return;
@@ -50,15 +65,15 @@ async function loadRegister() {
       : "Not taken yet. Everyone starts as present.";
     const tbody = $("tbody");
     tbody.textContent = "";
-    if (!data.students.length) { emptyRow(tbody, 2, "No students in this class yet."); return; }
+    refs = [];
+    if (!data.students.length) { emptyRow(tbody, 3, "No students in this class yet."); return; }
     data.students.forEach((s) => {
       const tr = document.createElement("tr");
-      const n = document.createElement("td");
-      n.textContent = s.full_name;
-      const c = document.createElement("td");
+      tr.appendChild(cell(s.full_name));
+
+      const c1 = document.createElement("td");
       const sel = document.createElement("select");
       sel.className = "search";
-      sel.dataset.id = s.id;
       sel.setAttribute("aria-label", "Status for " + s.full_name);
       STATUS.forEach(([v, label]) => {
         const o = document.createElement("option");
@@ -67,17 +82,41 @@ async function loadRegister() {
         if (v === (s.status || "present")) o.selected = true;
         sel.appendChild(o);
       });
-      c.appendChild(sel);
-      tr.append(n, c);
+      c1.appendChild(sel);
+
+      const c2 = document.createElement("td");
+      c2.className = "wrap";
+      const reason = document.createElement("input");
+      reason.type = "text";
+      reason.className = "search";
+      reason.maxLength = 200;
+      reason.placeholder = "Reason (e.g. sick, family event)";
+      reason.setAttribute("aria-label", "Reason for " + s.full_name);
+      reason.value = s.reason || "";
+      const permWrap = document.createElement("label");
+      permWrap.className = "check";
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = !!s.excused;
+      permWrap.append(chk, "Permission granted");
+      c2.append(reason, permWrap);
+
+      const ref = { id: s.id, sel, reason, chk, permWrap };
+      sel.addEventListener("change", () => syncRow(ref));
+      syncRow(ref);
+      refs.push(ref);
+      tr.append(c1, c2);
       tbody.appendChild(tr);
     });
   } catch (e) { fail(e); }
 }
 
 async function saveRegister() {
+  if (!refs.length) { show("There are no students to mark.", true); return; }
   const marks = {};
-  document.querySelectorAll("#tbody select").forEach((s) => { marks[s.dataset.id] = s.value; });
-  if (!Object.keys(marks).length) { show("There are no students to mark.", true); return; }
+  refs.forEach((x) => {
+    marks[x.id] = { status: x.sel.value, reason: x.reason.value.trim(), excused: x.chk.checked };
+  });
   const btn = $("saveBtn");
   btn.disabled = true;
   try {
@@ -92,6 +131,7 @@ async function saveRegister() {
   finally { btn.disabled = false; }
 }
 
+// ----- term summary and absence log -----
 async function loadTerms() {
   try {
     const r = await apiFetch("/api/admin/terms");
@@ -125,18 +165,34 @@ async function loadSummary() {
       : "No registers have been taken in this term yet.";
     const tbody = $("sumBody");
     tbody.textContent = "";
-    if (!d.students.length) { emptyRow(tbody, 5, "No students in this class yet."); return; }
+    if (!d.students.length) emptyRow(tbody, 6, "No students in this class yet.");
     d.students.forEach((s) => {
       const tr = document.createElement("tr");
-      [s.full_name, s.present, s.late, s.absent].forEach((v) => {
-        const td = document.createElement("td");
-        td.textContent = v;
-        tr.appendChild(td);
-      });
-      const p = document.createElement("td");
-      p.className = "pct" + (s.percent !== null && s.percent < 80 ? " low" : "");
-      p.textContent = s.percent === null ? "–" : s.percent + "%";
-      tr.appendChild(p);
+      [s.full_name, s.present, s.late, s.absent, s.excused].forEach((v) => tr.appendChild(cell(v)));
+      tr.appendChild(cell(
+        s.percent === null ? "–" : s.percent + "%",
+        "pct" + (s.percent !== null && s.percent < 80 ? " low" : "")
+      ));
+      tbody.appendChild(tr);
+    });
+  } catch (e) { fail(e); }
+  loadAbsences(term);
+}
+
+async function loadAbsences(term) {
+  try {
+    const r = await apiFetch("/api/admin/classes/" + cid + "/attendance/absences?term=" + encodeURIComponent(term));
+    if (!r.ok) { show(await errorText(r, "Could not load the absence log."), true); return; }
+    const list = await r.json();
+    const tbody = $("absBody");
+    tbody.textContent = "";
+    if (!list.length) { emptyRow(tbody, 4, "No absences in this term."); return; }
+    list.forEach((a) => {
+      const tr = document.createElement("tr");
+      tr.appendChild(cell(a.day));
+      tr.appendChild(cell(a.student));
+      tr.appendChild(cell(a.excused ? "Granted" : "Not granted"));
+      tr.appendChild(cell(a.reason || "No reason given", "wrap"));
       tbody.appendChild(tr);
     });
   } catch (e) { fail(e); }
