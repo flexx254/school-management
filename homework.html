@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework diary · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title" id="title">Homework diary</h1>
+  <p><a href="manage.html?r=classes">← Back to classes</a></p>
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <section>
+    <h2>Set homework</h2>
+    <form class="form-card" id="hwForm" novalidate>
+      <label class="field">Subject *
+        <input id="subject" maxlength="60" required>
+      </label>
+      <label class="field">Textbook
+        <input id="textbook" maxlength="100">
+      </label>
+      <label class="field">Page(s)
+        <input id="pages" maxlength="50" placeholder="e.g. 45–47">
+      </label>
+      <label class="field">Task
+        <textarea id="task" maxlength="500"></textarea>
+      </label>
+      <label class="field">Due date *
+        <input type="date" id="due" required>
+      </label>
+      <button class="btn btn-dark" id="addBtn" type="submit">Add to diary</button>
+    </form>
+  </section>
+
+  <section id="markView" hidden>
+    <h2 id="markTitle"></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Done</th></tr></thead>
+        <tbody id="markBody"></tbody>
+      </table>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-dark" id="markSave" type="button">Save</button>
+      <button class="btn btn-outline" id="markClose" type="button">Close</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Diary</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Due</th><th>Subject</th><th>Book and page</th><th>Task</th><th>Done</th><th></th></tr></thead>
+        <tbody id="diaryBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Homework done, by student</h2>
+    <p class="muted" id="sumNote"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Done</th><th>Percentage</th></tr></thead>
+        <tbody id="sumBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/homework.js" defer></script>
+</body>
+</html>
