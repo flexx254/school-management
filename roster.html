@@ -3,25 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Class roster · Greenfield Academy</title>
+<title>Class list · Greenfield Academy</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
 <script src="js/theme-init.js"></script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <main id="main">
-  <h1 class="page-title" id="title">Class roster</h1>
+  <h1 class="page-title" id="title">Class list</h1>
   <p><a href="manage.html?r=classes">← Back to classes</a></p>
+  <p class="muted">Students join a class when they are registered (Manage → Students).</p>
   <p class="msg" id="msg" role="status" hidden></p>
-
-  <form class="toolbar" id="addForm">
-    <select class="search" id="picker" aria-label="Student to add"></select>
-    <button class="btn btn-yellow" type="submit" id="addBtn">Add to class</button>
-  </form>
-
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Student</th><th>Grade</th><th></th></tr></thead>
+      <thead><tr><th>Student</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
   </div>
@@ -33,4 +28,4 @@
 <script src="js/ui.js" defer></script>
 <script src="js/roster.js" defer></script>
 </body>
-  </html>
+</html>
