@@ -53,6 +53,27 @@ function button(label, cls, onClick) {
   return b;
 }
 
+// ----- subjects for the dropdown -----
+async function loadSubjects() {
+  try {
+    const r = await apiFetch("/api/admin/subjects");
+    if (!r.ok) { show(await errorText(r, "Could not load subjects."), true); return; }
+    const list = await r.json();
+    const sel = $("subject");
+    sel.textContent = "";
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = list.length ? "Choose a subject…" : "Add subjects first (Manage → Subjects)";
+    sel.appendChild(first);
+    list.forEach((s) => {
+      const o = document.createElement("option");
+      o.value = s.name;
+      o.textContent = s.name;
+      sel.appendChild(o);
+    });
+  } catch (e) { fail(e); }
+}
+
 // ----- diary -----
 async function loadDiary() {
   try {
@@ -119,7 +140,7 @@ async function addHomework(e) {
     due_on: $("due").value,
     assigned_on: todayStr()
   };
-  if (!body.subject) { show("Enter a subject.", true); return; }
+  if (!body.subject) { show("Choose a subject.", true); return; }
   if (!body.due_on) { show("Choose a due date.", true); return; }
   const btn = $("addBtn");
   btn.disabled = true;
@@ -202,5 +223,6 @@ async function saveMark() {
 $("hwForm").addEventListener("submit", addHomework);
 $("markSave").addEventListener("click", saveMark);
 $("markClose").addEventListener("click", () => { $("markView").hidden = true; });
+loadSubjects();
 loadDiary();
 loadSummary();
