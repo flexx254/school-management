@@ -1,16 +1,29 @@
 requireLogin();
 
-// [field, label, input type, required, max length]
+// [field, label, input type, required, max length, option source, hint]
 const CONFIG = {
   students: { title: "Students", noun: "student", fields: [
-    ["full_name", "Full name", "text", true, 100], ["grade", "Grade", "text", false, 20],
-    ["guardian_phone", "Guardian phone", "tel", false, 20], ["email", "Email", "email", false, 254]] },
+    ["full_name", "Full name", "text", true, 100],
+    ["class_id", "Class", "select", false, 20, "classes", "They appear in this class's register and homework automatically."],
+    ["guardian_phone", "Guardian phone", "tel", false, 20],
+    ["email", "Email", "email", false, 254]] },
   teachers: { title: "Teachers", noun: "teacher", fields: [
     ["full_name", "Full name", "text", true, 100], ["subject", "Subject", "text", false, 60],
     ["email", "Email", "email", false, 254], ["phone", "Phone", "tel", false, 20]] },
   classes: { title: "Classes", noun: "class", fields: [
-    ["name", "Class name", "text", true, 100], ["teacher", "Teacher", "text", false, 100],
+    ["name", "Class name", "text", true, 100],
+    ["grade_id", "Grade", "select", false, 20, "grades"],
+    ["teacher", "Class teacher", "text", false, 100],
     ["room", "Room", "text", false, 30], ["schedule", "Schedule", "text", false, 100]] },
+  grades: { title: "Grades", noun: "grade", fields: [
+    ["name", "Grade name", "text", true, 40]] },
+  subjects: { title: "Subjects", noun: "subject", fields: [
+    ["name", "Subject name", "text", true, 60]] },
+  teaching: { title: "Teaching", noun: "assignment", fields: [
+    ["teacher_id", "Teacher", "select", true, 20, "teachers"],
+    ["subject_id", "Subject", "select", false, 20, "subjects", "Leave blank for all subjects (for example in lower grades)."],
+    ["grade_id", "Grade", "select", true, 20, "grades"],
+    ["class_id", "Class", "select", false, 20, "classes", "Leave blank for every class in the grade."]] },
   news: { title: "News", noun: "post", fields: [
     ["title", "Title", "text", true, 150], ["body", "Body", "textarea", false, 2000]] },
   terms: { title: "Terms", noun: "term", fields: [
@@ -24,6 +37,7 @@ if (!has(CONFIG, res)) res = "students";
 const cfg = CONFIG[res];
 let rows = [];
 let editingId = null;
+const optionCache = {};
 
 const $ = (id) => document.getElementById(id);
 
@@ -48,6 +62,30 @@ async function errorText(r, fallback) {
   try { const d = await r.json(); return d.error || fallback; } catch (e) { return fallback; }
 }
 
+function fail(e) {
+  if (e.message !== "Session expired") show("Can't reach the server. Try again shortly.", true);
+}
+
+// What to show in a table cell for a field
+function disp(r, f) {
+  const [name, , type, required] = f;
+  if (type === "select") {
+    const v = r[name.replace(/_id$/, "") + "_name"];
+    if (v) return v;
+    if (res === "teaching" && !required) return name === "subject_id" ? "All subjects" : "All classes";
+    return "";
+  }
+  return r[name] || "";
+}
+
+async function options(source) {
+  if (!optionCache[source]) {
+    const r = await apiFetch("/api/admin/" + source);
+    optionCache[source] = r.ok ? await r.json() : [];
+  }
+  return optionCache[source];
+}
+
 function buildTabs() {
   $("title").textContent = cfg.title;
   $("addBtn").textContent = "Add " + cfg.noun;
@@ -68,12 +106,20 @@ function buildTabs() {
   $("thead").appendChild(tr);
 }
 
+function link(href, label) {
+  const a = document.createElement("a");
+  a.href = href;
+  a.className = "btn btn-outline btn-small";
+  a.textContent = label;
+  return a;
+}
+
 function render() {
   const q = $("search").value.trim().toLowerCase();
   const tbody = $("tbody");
   tbody.textContent = "";
   const list = rows.filter((r) =>
-    !q || cfg.fields.some((f) => String(r[f[0]] || "").toLowerCase().includes(q)));
+    !q || cfg.fields.some((f) => String(disp(r, f)).toLowerCase().includes(q)));
 
   if (!list.length) {
     const tr = document.createElement("tr");
@@ -90,7 +136,7 @@ function render() {
     const tr = document.createElement("tr");
     cfg.fields.forEach((f) => {
       const td = document.createElement("td");
-      td.textContent = r[f[0]] || "";
+      td.textContent = disp(r, f);
       tr.appendChild(td);
     });
     const act = document.createElement("td");
@@ -101,19 +147,14 @@ function render() {
     edit.textContent = "Edit";
     edit.addEventListener("click", () => openForm(r));
     if (res === "classes") {
-      const ro = document.createElement("a");
-      ro.href = "roster.html?c=" + r.id;
-      ro.className = "btn btn-outline btn-small";
-      ro.textContent = "Students";
-      const at = document.createElement("a");
-      at.href = "attendance.html?c=" + r.id;
-      at.className = "btn btn-outline btn-small";
-      at.textContent = "Attendance";
-      const hw = document.createElement("a");
-      hw.href = "homework.html?c=" + r.id;
-      hw.className = "btn btn-outline btn-small";
-      hw.textContent = "Homework";
-      act.append(ro, " ", at, " ", hw, " ");
+      act.append(
+        link("roster.html?c=" + r.id, "Students"), " ",
+        link("attendance.html?c=" + r.id, "Attendance"), " ",
+        link("homework.html?c=" + r.id, "Homework"), " "
+      );
+    }
+    if (res === "teachers") {
+      act.append(link("teaching.html?t=" + r.id, "Classes"), " ");
     }
     act.appendChild(edit);
     if (admin) {
@@ -135,32 +176,55 @@ async function load() {
     if (!r.ok) { show(await errorText(r, "Could not load records."), true); return; }
     rows = await r.json();
     render();
-  } catch (e) {
-    if (e.message !== "Session expired") show("Can't reach the server. Try again shortly.", true);
-  }
+  } catch (e) { fail(e); }
 }
 
-function openForm(row) {
-  editingId = row ? row.id : null;
-  $("formTitle").textContent = (row ? "Edit " : "Add ") + cfg.noun;
-  const box = $("fields");
-  box.textContent = "";
-  cfg.fields.forEach(([name, label, type, required, max]) => {
-    const wrap = document.createElement("label");
-    wrap.className = "field";
-    wrap.append(label + (required ? " *" : ""));
-    const input = document.createElement(type === "textarea" ? "textarea" : "input");
-    if (type !== "textarea") input.type = type;
-    input.name = name;
-    input.maxLength = max;
-    input.value = row && row[name] ? row[name] : "";
-    wrap.appendChild(input);
-    box.appendChild(wrap);
-  });
-  $("msg").hidden = true;
-  $("listView").hidden = true;
-  $("formView").hidden = false;
-  box.querySelector("input,textarea").focus();
+async function openForm(row) {
+  try {
+    editingId = row ? row.id : null;
+    $("formTitle").textContent = (row ? "Edit " : "Add ") + cfg.noun;
+    const box = $("fields");
+    box.textContent = "";
+    for (const [name, label, type, required, max, source, hint] of cfg.fields) {
+      const wrap = document.createElement("label");
+      wrap.className = "field";
+      wrap.append(label + (required ? " *" : ""));
+      let input;
+      if (type === "select") {
+        input = document.createElement("select");
+        const blank = document.createElement("option");
+        blank.value = "";
+        blank.textContent = required ? "Choose…" : "None";
+        input.appendChild(blank);
+        const list = await options(source);
+        list.forEach((o) => {
+          const opt = document.createElement("option");
+          opt.value = o.id;
+          opt.textContent = o.full_name || o.name;
+          if (row && row[name] === o.id) opt.selected = true;
+          input.appendChild(opt);
+        });
+      } else {
+        input = document.createElement(type === "textarea" ? "textarea" : "input");
+        if (type !== "textarea") input.type = type;
+        input.maxLength = max;
+        input.value = row && row[name] ? row[name] : "";
+      }
+      input.name = name;
+      wrap.appendChild(input);
+      if (hint) {
+        const small = document.createElement("small");
+        small.className = "muted";
+        small.textContent = hint;
+        wrap.appendChild(small);
+      }
+      box.appendChild(wrap);
+    }
+    $("msg").hidden = true;
+    $("listView").hidden = true;
+    $("formView").hidden = false;
+    box.querySelector("input,textarea,select").focus();
+  } catch (e) { fail(e); }
 }
 
 function closeForm() {
@@ -182,14 +246,12 @@ async function save(e) {
     const path = "/api/admin/" + res + (editingId ? "/" + editingId : "");
     const r = await apiFetch(path, { method: editingId ? "PUT" : "POST", body: JSON.stringify(data) });
     if (!r.ok) { show(await errorText(r, "Could not save."), true); return; }
+    delete optionCache[res];
     closeForm();
     show("Saved.", false);
     load();
-  } catch (e2) {
-    if (e2.message !== "Session expired") show("Can't reach the server. Try again shortly.", true);
-  } finally {
-    btn.disabled = false;
-  }
+  } catch (e2) { fail(e2); }
+  finally { btn.disabled = false; }
 }
 
 async function removeRow(r) {
@@ -197,11 +259,10 @@ async function removeRow(r) {
   try {
     const resp = await apiFetch("/api/admin/" + res + "/" + r.id, { method: "DELETE" });
     if (!resp.ok) { show(await errorText(resp, "Could not delete."), true); return; }
+    delete optionCache[res];
     show("Deleted.", false);
     load();
-  } catch (e) {
-    if (e.message !== "Session expired") show("Can't reach the server. Try again shortly.", true);
-  }
+  } catch (e) { fail(e); }
 }
 
 buildTabs();
