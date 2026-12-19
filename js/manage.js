@@ -3,6 +3,7 @@ requireLogin();
 // [field, label, input type, required, max length, option source, hint]
 const CONFIG = {
   students: { title: "Students", noun: "student", fields: [
+    ["admission_no", "Admission no.", "text", true, 20],
     ["full_name", "Full name", "text", true, 100],
     ["class_id", "Class", "select", false, 20, "classes", "They appear in this class's register and homework automatically."],
     ["guardian_phone", "Guardian phone", "tel", false, 20],
@@ -13,7 +14,7 @@ const CONFIG = {
   classes: { title: "Classes", noun: "class", fields: [
     ["name", "Class name", "text", true, 100],
     ["grade_id", "Grade", "select", false, 20, "grades"],
-    ["teacher", "Class teacher", "text", false, 100],
+    ["teacher_id", "Class teacher", "select", false, 20, "teachers"],
     ["room", "Room", "text", false, 30], ["schedule", "Schedule", "text", false, 100]] },
   grades: { title: "Grades", noun: "grade", fields: [
     ["name", "Grade name", "text", true, 40]] },
