@@ -164,12 +164,14 @@ async function loadStaff() {
     const r = await apiFetch("/api/sys/staff");
     if (!r.ok) { show(await errorText(r, "Could not load staff."), true); return; }
     const rows = await r.json();
+    rows.sort((a, b) => (b.status === "pending") - (a.status === "pending"));
     const tbody = $("staffBody");
     tbody.textContent = "";
     const teacherOptions = [["", "Not linked"]].concat(teachers.map((t) => [t.id, t.full_name]));
     rows.forEach((s) => {
+      const pending = s.status === "pending";
       const tr = document.createElement("tr");
-      tr.appendChild(cell(s.email + (s.me ? " (you)" : "")));
+      tr.appendChild(cell(s.email + (s.me ? " (you)" : "") + (pending ? " (waiting for approval)" : "")));
       const act = document.createElement("td");
       act.className = "row-actions";
       if (s.me) {
@@ -186,11 +188,11 @@ async function loadStaff() {
         c2.appendChild(teacherSel);
         tr.append(c1, c2, cell((s.created_at || "").slice(0, 10)));
         act.append(
-          button("Save", "btn-yellow", () => saveStaff(s, roleSel.value, teacherSel.value)),
+          button(pending ? "Approve" : "Save", "btn-yellow", () => saveStaff(s, roleSel.value, teacherSel.value, pending)),
           " ",
           button("Reset password", "btn-outline", () => openPw(s)),
           " ",
-          button("Remove", "btn-danger", () => removeStaff(s))
+          button(pending ? "Reject" : "Remove", "btn-danger", () => removeStaff(s))
         );
       }
       tr.appendChild(act);
@@ -199,13 +201,13 @@ async function loadStaff() {
   } catch (e) { fail(e); }
 }
 
-async function saveStaff(s, role, teacherId) {
+async function saveStaff(s, role, teacherId, approve) {
   try {
-    const r = await apiFetch("/api/sys/staff/" + s.id, {
-      method: "PUT", body: JSON.stringify({ role, teacher_id: teacherId })
-    });
+    const body = { role, teacher_id: teacherId };
+    if (approve) body.status = "active";
+    const r = await apiFetch("/api/sys/staff/" + s.id, { method: "PUT", body: JSON.stringify(body) });
     if (!r.ok) { show(await errorText(r, "Could not save."), true); return; }
-    show("Saved for " + s.email + ".", false);
+    show(approve ? s.email + " approved. They can sign in now." : "Saved for " + s.email + ".", false);
     loadStaff();
   } catch (e) { fail(e); }
 }
