@@ -17,6 +17,9 @@ if (myRole() !== "admin") {
   throw new Error("Not an admin");
 }
 
+const ROLE_OPTIONS = [["admin", "Admin"], ["office", "Office"], ["teacher", "Teacher"]];
+let teachers = [];
+
 function show(text, isError) {
   const m = $("msg");
   m.textContent = text;
@@ -60,6 +63,20 @@ function button(label, cls, onClick) {
   b.textContent = label;
   b.addEventListener("click", onClick);
   return b;
+}
+
+function makeSelect(options, value, label) {
+  const sel = document.createElement("select");
+  sel.className = "search";
+  sel.setAttribute("aria-label", label);
+  options.forEach(([v, t]) => {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = t;
+    if (String(v) === String(value)) o.selected = true;
+    sel.appendChild(o);
+  });
+  return sel;
 }
 
 // ----- attendance by class, for one day -----
@@ -140,29 +157,41 @@ let pwTarget = null;
 
 async function loadStaff() {
   try {
+    if (!teachers.length) {
+      const tr0 = await apiFetch("/api/admin/teachers");
+      teachers = tr0.ok ? await tr0.json() : [];
+    }
     const r = await apiFetch("/api/sys/staff");
     if (!r.ok) { show(await errorText(r, "Could not load staff."), true); return; }
     const rows = await r.json();
     const tbody = $("staffBody");
     tbody.textContent = "";
+    const teacherOptions = [["", "Not linked"]].concat(teachers.map((t) => [t.id, t.full_name]));
     rows.forEach((s) => {
       const tr = document.createElement("tr");
       tr.appendChild(cell(s.email + (s.me ? " (you)" : "")));
-      tr.appendChild(cell(s.role));
-      tr.appendChild(cell((s.created_at || "").slice(0, 10)));
       const act = document.createElement("td");
       act.className = "row-actions";
-      if (!s.me) {
-        const next = s.role === "admin" ? "staff" : "admin";
+      if (s.me) {
+        tr.appendChild(cell(s.role));
+        tr.appendChild(cell(s.teacher_name || "–"));
+        tr.appendChild(cell((s.created_at || "").slice(0, 10)));
+        act.append(button("Reset password", "btn-outline", () => openPw(s)));
+      } else {
+        const roleSel = makeSelect(ROLE_OPTIONS, s.role, "Role for " + s.email);
+        const teacherSel = makeSelect(teacherOptions, s.teacher_id || "", "Teacher record for " + s.email);
+        const c1 = document.createElement("td");
+        c1.appendChild(roleSel);
+        const c2 = document.createElement("td");
+        c2.appendChild(teacherSel);
+        tr.append(c1, c2, cell((s.created_at || "").slice(0, 10)));
         act.append(
-          button(next === "admin" ? "Make admin" : "Make staff", "btn-outline", () => setRole(s, next)),
+          button("Save", "btn-yellow", () => saveStaff(s, roleSel.value, teacherSel.value)),
           " ",
           button("Reset password", "btn-outline", () => openPw(s)),
           " ",
           button("Remove", "btn-danger", () => removeStaff(s))
         );
-      } else {
-        act.append(button("Reset password", "btn-outline", () => openPw(s)));
       }
       tr.appendChild(act);
       tbody.appendChild(tr);
@@ -170,12 +199,13 @@ async function loadStaff() {
   } catch (e) { fail(e); }
 }
 
-async function setRole(s, role) {
-  if (!confirm("Make " + s.email + " " + role + "?")) return;
+async function saveStaff(s, role, teacherId) {
   try {
-    const r = await apiFetch("/api/sys/staff/" + s.id, { method: "PUT", body: JSON.stringify({ role }) });
-    if (!r.ok) { show(await errorText(r, "Could not change the role."), true); return; }
-    show("Role updated.", false);
+    const r = await apiFetch("/api/sys/staff/" + s.id, {
+      method: "PUT", body: JSON.stringify({ role, teacher_id: teacherId })
+    });
+    if (!r.ok) { show(await errorText(r, "Could not save."), true); return; }
+    show("Saved for " + s.email + ".", false);
     loadStaff();
   } catch (e) { fail(e); }
 }
