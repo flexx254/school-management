@@ -25,7 +25,12 @@ form.addEventListener("submit", async (e) => {
       body: JSON.stringify({ email, password })
     });
     if (r.status === 429) { showError("Too many attempts. Wait a minute and try again."); return; }
-        if (!r.ok) { showError("Invalid email or password."); return; }
+        if (r.status === 403) {
+      const d = await r.json().catch(() => ({}));
+      showError(d.error || "Your account can't sign in yet.");
+      return;
+    }
+    if (!r.ok) { showError("Invalid email or password."); return; }   
     const data = await r.json();
     sessionStorage.setItem("school_token", data.token);
     location.href = "dashboard.html";
