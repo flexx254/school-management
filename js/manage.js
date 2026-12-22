@@ -52,6 +52,16 @@ function isAdmin() {
 }
 const admin = isAdmin();
 
+// Teachers use their own page. The server enforces this too.
+function myRole() {
+  try {
+    let p = schoolToken().split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    p += "=".repeat((4 - (p.length % 4)) % 4);
+    return JSON.parse(atob(p)).role || "";
+  } catch (e) { return ""; }
+}
+if (myRole() === "teacher") location.replace("dashboard.html");
+
 function show(text, isError) {
   const m = $("msg");
   m.textContent = text;
