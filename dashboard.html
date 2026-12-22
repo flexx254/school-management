@@ -10,9 +10,19 @@
 </head>
 <body>
 <main id="main">
-  <h1 class="page-title">Staff area</h1>
-  <p class="muted">Tap a card to manage those records.</p>
+  <h1 class="page-title" id="title">Staff area</h1>
+  <p class="muted" id="intro">Tap a card to manage those records.</p>
+  <p class="msg error" id="msg" role="alert" hidden></p>
   <div class="stats" id="stats"><p class="muted">Loading…</p></div>
+
+  <section id="mySection" hidden>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Class</th><th>Subjects</th><th>Students</th><th></th></tr></thead>
+        <tbody id="myBody"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
 <script src="js/config.js" defer></script>
