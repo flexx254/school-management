@@ -30,6 +30,11 @@ form.addEventListener("submit", async (e) => {
     if (r.status === 429) { show("Too many attempts. Try again in an hour.", true); return; }
     const data = await r.json().catch(() => ({}));
     if (!r.ok) { show(data.error || "Could not create the account.", true); return; }
+        if (data.status === "pending") {
+      show("Account created. An admin has been emailed and must approve it before you can sign in.", false);
+      form.reset();
+      return;
+    }
     show("Account created. Redirecting to sign in…", false);
     setTimeout(() => { location.href = "login.html"; }, 1500);
   } catch {
