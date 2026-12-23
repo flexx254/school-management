@@ -9,8 +9,10 @@ const CONFIG = {
     ["guardian_phone", "Guardian phone", "tel", false, 20],
     ["email", "Email", "email", false, 254]] },
   teachers: { title: "Teachers", noun: "teacher", fields: [
-    ["full_name", "Full name", "text", true, 100], ["subject", "Subject", "text", false, 60],
-    ["email", "Email", "email", false, 254], ["phone", "Phone", "tel", false, 20]] },
+    ["full_name", "Full name", "text", true, 100],
+    ["account_id", "Sign-up account", "select", false, 20, "teacher-accounts", "The account they signed up with. Their email is filled in automatically."],
+    ["subject_ids", "Subjects", "multi", false, 0, "subjects", "Tick every subject they teach."],
+    ["phone", "Phone", "tel", false, 20]] },
   classes: { title: "Classes", noun: "class", fields: [
     ["name", "Class name", "text", true, 100],
     ["grade_id", "Grade", "select", false, 20, "grades"],
@@ -80,6 +82,9 @@ function fail(e) {
 // What to show in a table cell for a field
 function disp(r, f) {
   const [name, , type, required] = f;
+  if (type === "multi") {
+    return r[name.replace(/_ids$/, "") + "_names"] || "";
+  }
   if (type === "select") {
     const v = r[name.replace(/_id$/, "") + "_name"];
     if (v) return v;
@@ -197,6 +202,38 @@ async function openForm(row) {
     const box = $("fields");
     box.textContent = "";
     for (const [name, label, type, required, max, source, hint] of cfg.fields) {
+      if (type === "multi") {
+        const group = document.createElement("div");
+        group.className = "multi";
+        group.append(label);
+        const list = await options(source);
+        const chosen = new Set((row && row[name]) || []);
+        if (!list.length) {
+          const none = document.createElement("small");
+          none.className = "muted";
+          none.textContent = "Nothing to choose yet. Add some first.";
+          group.appendChild(none);
+        }
+        list.forEach((o) => {
+          const l = document.createElement("label");
+          l.className = "check";
+          const c = document.createElement("input");
+          c.type = "checkbox";
+          c.name = name;
+          c.value = o.id;
+          c.checked = chosen.has(o.id);
+          l.append(c, o.name || o.full_name);
+          group.appendChild(l);
+        });
+        if (hint) {
+          const small = document.createElement("small");
+          small.className = "muted";
+          small.textContent = hint;
+          group.appendChild(small);
+        }
+        box.appendChild(group);
+        continue;
+      }
       const wrap = document.createElement("label");
       wrap.className = "field";
       wrap.append(label + (required ? " *" : ""));
@@ -207,11 +244,17 @@ async function openForm(row) {
         blank.value = "";
         blank.textContent = required ? "Choose…" : "None";
         input.appendChild(blank);
-        const list = await options(source);
+        let list = await options(source);
+        // Only sign-up accounts that aren't linked to a teacher yet
+        // (plus the one linked to the teacher being edited)
+        if (source === "teacher-accounts") {
+          list = list.filter((a) => !a.teacher_id || (row && a.teacher_id === row.id));
+        }
         list.forEach((o) => {
           const opt = document.createElement("option");
           opt.value = o.id;
-          opt.textContent = o.full_name || o.name;
+          opt.textContent = o.full_name || o.name ||
+            (o.email + (o.status === "pending" ? " (waiting for approval)" : ""));
           if (row && row[name] === o.id) opt.selected = true;
           input.appendChild(opt);
         });
@@ -246,7 +289,13 @@ function closeForm() {
 async function save(e) {
   e.preventDefault();
   const data = {};
-  for (const [name, label, , required] of cfg.fields) {
+  for (const [name, label, type, required] of cfg.fields) {
+    if (type === "multi") {
+      data[name] = Array.from(
+        $("fields").querySelectorAll('input[name="' + name + '"]:checked')
+      ).map((c) => c.value);
+      continue;
+    }
     const v = $("fields").querySelector('[name="' + name + '"]').value.trim();
     if (required && !v) { show(label + " is required.", true); return; }
     data[name] = v;
@@ -258,6 +307,7 @@ async function save(e) {
     const r = await apiFetch(path, { method: editingId ? "PUT" : "POST", body: JSON.stringify(data) });
     if (!r.ok) { show(await errorText(r, "Could not save."), true); return; }
     delete optionCache[res];
+    delete optionCache["teacher-accounts"];
     closeForm();
     show("Saved.", false);
     load();
@@ -271,6 +321,7 @@ async function removeRow(r) {
     const resp = await apiFetch("/api/admin/" + res + "/" + r.id, { method: "DELETE" });
     if (!resp.ok) { show(await errorText(resp, "Could not delete."), true); return; }
     delete optionCache[res];
+    delete optionCache["teacher-accounts"];
     show("Deleted.", false);
     load();
   } catch (e) { fail(e); }
