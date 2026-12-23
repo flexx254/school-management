@@ -197,6 +197,9 @@ function render() {
     if (res === "teachers") {
       act.append(link("teaching.html?t=" + r.id, "Classes"), " ");
     }
+        if (res === "students") {
+      act.append(link("parent-access.html?s=" + r.id, "Parents"), " ");
+        }
     act.appendChild(edit);
     if (admin) {
       const del = document.createElement("button");
