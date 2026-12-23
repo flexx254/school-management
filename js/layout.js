@@ -1,5 +1,6 @@
 (function () {
   const loggedIn = !!sessionStorage.getItem("school_token");
+  const parentIn = !!sessionStorage.getItem("parent_token");
   const page = location.pathname.split("/").pop() || "index.html";
 
   function el(tag, attrs, text) {
@@ -13,6 +14,15 @@
     const a = el("a", { href: href, class: cls || "" }, label);
     if (page === href) a.setAttribute("aria-current", "page");
     return a;
+  }
+
+  function signOutButton(id, key) {
+    const out = el("button", { class: "theme-btn", id: id, type: "button" }, "Sign out");
+    out.addEventListener("click", () => {
+      sessionStorage.removeItem(key);
+      location.href = "index.html";
+    });
+    return out;
   }
 
   const skip = el("a", { class: "skip", href: "#main" }, "Skip to content");
@@ -32,13 +42,12 @@
   );
   if (loggedIn) {
     nav.append(link("Staff area", "dashboard.html", "btn-outline"));
-    const out = el("button", { class: "theme-btn", id: "signOut", type: "button" }, "Sign out");
-    out.addEventListener("click", () => {
-      sessionStorage.removeItem("school_token");
-      location.href = "index.html";
-    });
-    nav.append(out);
+    nav.append(signOutButton("signOut", "school_token"));
+  } else if (parentIn) {
+    nav.append(link("Parent portal", "portal.html", "btn-outline"));
+    nav.append(signOutButton("signOut", "parent_token"));
   } else {
+    nav.append(link("Parent sign in", "parent-login.html"));
     nav.append(link("Staff sign in", "login.html", "btn-outline"));
   }
   nav.append(el("button", { class: "theme-btn", id: "themeBtn", type: "button" }, "Theme"));
