@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent access · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title" id="title">Parent access</h1>
+  <p><a href="manage.html?r=students">← Back to students</a></p>
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <section>
+    <h2>Registered contacts</h2>
+    <p class="muted">A parent can only register with a phone number from this list.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Relation</th><th>Name</th><th>Phone</th></tr></thead>
+        <tbody id="contactBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Registration code</h2>
+    <p class="muted">Give this one-time code to the parent. It works for 14 days. Creating a new code cancels any older one.</p>
+    <button class="btn btn-yellow" id="codeBtn" type="button">Create a code</button>
+    <div class="stats" id="codeBox" hidden>
+      <div class="stat"><b id="codeText"></b><span id="codeNote"></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Linked parent accounts</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Phone</th><th>Relation</th><th></th></tr></thead>
+        <tbody id="parentBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/parent-access.js" defer></script>
+</body>
+</html>
