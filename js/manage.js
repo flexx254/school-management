@@ -1,12 +1,21 @@
 requireLogin();
 
 // [field, label, input type, required, max length, option source, hint]
+// "table" (optional) lists the columns to show in the list. "contacts" is a
+// combined column built from the parent and guardian fields.
 const CONFIG = {
-  students: { title: "Students", noun: "student", fields: [
+  students: { title: "Students", noun: "student",
+    table: ["admission_no", "full_name", "class_id", "contacts"],
+    fields: [
     ["admission_no", "Admission no.", "text", true, 20],
     ["full_name", "Full name", "text", true, 100],
     ["class_id", "Class", "select", false, 20, "classes", "They appear in this class's register and homework automatically."],
-    ["guardian_phone", "Guardian phone", "tel", false, 20],
+    ["father_name", "Father's name", "text", false, 100, null, "Fill in whoever applies: father, mother or a guardian. At least one name and phone number is needed, so single-parent families are fine."],
+    ["father_phone", "Father's phone", "tel", false, 20],
+    ["mother_name", "Mother's name", "text", false, 100],
+    ["mother_phone", "Mother's phone", "tel", false, 20],
+    ["guardian_name", "Guardian's name", "text", false, 100, null, "Use this when the child lives with someone other than a parent."],
+    ["guardian_phone", "Guardian's phone", "tel", false, 20],
     ["email", "Email", "email", false, 254]] },
   teachers: { title: "Teachers", noun: "teacher", fields: [
     ["full_name", "Full name", "text", true, 100],
@@ -94,6 +103,21 @@ function disp(r, f) {
   return r[name] || "";
 }
 
+// Father, mother and guardian squeezed into one cell
+function contactsText(r) {
+  return [["Father", "father"], ["Mother", "mother"], ["Guardian", "guardian"]]
+    .filter(([, p]) => r[p + "_name"] && r[p + "_phone"])
+    .map(([label, p]) => label + ": " + r[p + "_name"] + " " + r[p + "_phone"])
+    .join(" · ");
+}
+
+// The columns shown in the list
+const fieldMap = Object.fromEntries(cfg.fields.map((f) => [f[0], f]));
+const COLS = (cfg.table || cfg.fields.map((f) => f[0])).map((k) =>
+  k === "contacts"
+    ? { label: "Parents / guardian", get: contactsText, wrap: true }
+    : { label: fieldMap[k][1], get: (r) => disp(r, fieldMap[k]), wrap: false });
+
 async function options(source) {
   if (!optionCache[source]) {
     const r = await apiFetch("/api/admin/" + source);
@@ -113,9 +137,9 @@ function buildTabs() {
     $("tabs").appendChild(a);
   });
   const tr = document.createElement("tr");
-  cfg.fields.forEach((f) => {
+  COLS.forEach((c) => {
     const th = document.createElement("th");
-    th.textContent = f[1];
+    th.textContent = c.label;
     tr.appendChild(th);
   });
   tr.appendChild(document.createElement("th"));
@@ -135,12 +159,12 @@ function render() {
   const tbody = $("tbody");
   tbody.textContent = "";
   const list = rows.filter((r) =>
-    !q || cfg.fields.some((f) => String(disp(r, f)).toLowerCase().includes(q)));
+    !q || COLS.some((c) => String(c.get(r)).toLowerCase().includes(q)));
 
   if (!list.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = cfg.fields.length + 1;
+    td.colSpan = COLS.length + 1;
     td.className = "empty";
     td.textContent = rows.length ? "No matches." : "Nothing here yet. Add the first " + cfg.noun + ".";
     tr.appendChild(td);
@@ -150,9 +174,10 @@ function render() {
 
   list.forEach((r) => {
     const tr = document.createElement("tr");
-    cfg.fields.forEach((f) => {
+    COLS.forEach((c) => {
       const td = document.createElement("td");
-      td.textContent = disp(r, f);
+      td.textContent = c.get(r);
+      if (c.wrap) td.className = "wrap";
       tr.appendChild(td);
     });
     const act = document.createElement("td");
