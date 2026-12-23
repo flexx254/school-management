@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent portal · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title">Parent portal</h1>
+  <p class="muted" id="hello"></p>
+  <p class="msg error" id="msg" role="alert" hidden></p>
+
+  <div class="toolbar">
+    <select class="search" id="child" aria-label="Child"></select>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#overview" data-tab="overview" class="active">Overview</a>
+    <a href="#homework" data-tab="homework">Homework</a>
+    <a href="#attendance" data-tab="attendance">Attendance</a>
+    <a href="#news" data-tab="news">News</a>
+  </nav>
+
+  <section id="tab-overview">
+    <div class="stats" id="stats"></div>
+    <h2>Class</h2>
+    <div class="cards" id="ovClass"></div>
+    <h2>Subject teachers</h2>
+    <ul class="teachers" id="ovTeachers"></ul>
+    <h2>Homework due soon</h2>
+    <div class="cards" id="ovDue"></div>
+    <h2>Latest news</h2>
+    <div class="cards" id="ovNews"></div>
+  </section>
+
+  <section id="tab-homework" hidden>
+    <p class="muted" id="hwSummary"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Due</th><th>Subject</th><th>Book and page</th><th>Task</th><th>Status</th></tr></thead>
+        <tbody id="hwBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-attendance" hidden>
+    <div class="toolbar">
+      <select class="search" id="term" aria-label="Term"></select>
+    </div>
+    <div class="stats" id="attStats"></div>
+    <p class="muted" id="attNote"></p>
+    <h2>Absences</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Permission</th><th>Reason</th></tr></thead>
+        <tbody id="absBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-news" hidden>
+    <div class="cards" id="newsList"></div>
+  </section>
+
+  <section>
+    <h2>Add another child</h2>
+    <form class="form-card" id="linkForm" novalidate>
+      <label class="field">Registration code
+        <input id="linkCode" autocomplete="off" maxlength="12" placeholder="ABCD-EFGH">
+      </label>
+      <button type="submit" class="btn btn-dark">Add child</button>
+      <p class="muted" id="linkNote"></p>
+    </form>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/parent-api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/portal.js" defer></script>
+</body>
+</html>
