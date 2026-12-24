@@ -35,6 +35,22 @@ function emptyRow(tbody, cols, text) {
   tbody.appendChild(tr);
 }
 
+function button(label, cls, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn btn-small " + cls;
+  b.textContent = label;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function showCode(code, note) {
+  $("codeText").textContent = code;
+  $("codeNote").textContent = note;
+  $("codeBox").hidden = false;
+  $("msg").hidden = true;
+}
+
 async function load() {
   try {
     const r = await apiFetch("/api/admin/students/" + sid + "/parents");
@@ -59,12 +75,11 @@ async function load() {
       tr.append(cell(p.name || "–"), cell(p.phone), cell(p.relation || "–"));
       const act = document.createElement("td");
       act.className = "row-actions";
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn btn-danger btn-small";
-      b.textContent = "Remove";
-      b.addEventListener("click", () => removeParent(p));
-      act.appendChild(b);
+      act.append(
+        button("Reset password", "btn-outline", () => resetParent(p)),
+        " ",
+        button("Remove", "btn-danger", () => removeParent(p))
+      );
       tr.appendChild(act);
       pb.appendChild(tr);
     });
@@ -78,12 +93,19 @@ async function createCode() {
     const r = await apiFetch("/api/admin/students/" + sid + "/invite", { method: "POST" });
     if (!r.ok) { show(await errorText(r, "Could not create a code."), true); return; }
     const d = await r.json();
-    $("codeText").textContent = d.code;
-    $("codeNote").textContent = "Valid until " + d.expires + ". Shown once.";
-    $("codeBox").hidden = false;
-    $("msg").hidden = true;
+    showCode(d.code, "Registration code. Valid until " + d.expires + ". Shown once.");
   } catch (e) { fail(e); }
   finally { btn.disabled = false; }
+}
+
+async function resetParent(p) {
+  if (!confirm("Create a password reset code for " + (p.name || p.phone) + "? Their current password keeps working until they use it.")) return;
+  try {
+    const r = await apiFetch("/api/admin/students/" + sid + "/parents/" + p.id + "/reset", { method: "POST" });
+    if (!r.ok) { show(await errorText(r, "Could not create a reset code."), true); return; }
+    const d = await r.json();
+    showCode(d.code, "Password reset code for " + (p.name || p.phone) + ". Valid for " + d.hours + " hours. They use it on the Reset password page. Shown once.");
+  } catch (e) { fail(e); }
 }
 
 async function removeParent(p) {
