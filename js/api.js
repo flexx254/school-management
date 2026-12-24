@@ -16,5 +16,14 @@ async function apiFetch(path, options) {
     location.replace("login.html");
     throw new Error("Session expired");
   }
+  // An admin reset this password: the user must choose their own first
+  if (r.status === 403 && !location.pathname.endsWith("account.html")) {
+    let d = null;
+    try { d = await r.clone().json(); } catch (e) {}
+    if (d && d.code === "must_change") {
+      location.replace("account.html?first=1");
+      throw new Error("Session expired");
+    }
+  }
   return r;
 }
