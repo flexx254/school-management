@@ -32,8 +32,8 @@ form.addEventListener("submit", async (e) => {
     }
     if (!r.ok) { showError("Invalid email or password."); return; }   
     const data = await r.json();
-    sessionStorage.setItem("school_token", data.token);
-    location.href = "dashboard.html";
+        sessionStorage.setItem("school_token", data.token);
+    location.href = data.must_change ? "account.html?first=1" : "dashboard.html";
   } catch {
     showError("Can't reach the server. Try again shortly.");
   } finally {
