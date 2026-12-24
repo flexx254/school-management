@@ -238,7 +238,7 @@ async function savePw(e) {
       method: "POST", body: JSON.stringify({ password: $("pw").value })
     });
     if (!r.ok) { show(await errorText(r, "Could not set the password."), true); return; }
-    show("Password updated.", false);
+    show("Password updated. They will be asked to choose their own at their next sign-in.", false);
     $("pw").value = "";
     $("pwForm").hidden = true;
     pwTarget = null;
