@@ -42,6 +42,7 @@
   );
   if (loggedIn) {
     nav.append(link("Staff area", "dashboard.html", "btn-outline"));
+    nav.append(link("Password", "account.html"));
     nav.append(signOutButton("signOut", "school_token"));
   } else if (parentIn) {
     nav.append(link("Parent portal", "portal.html", "btn-outline"));
