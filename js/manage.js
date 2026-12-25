@@ -5,7 +5,7 @@ requireLogin();
 // combined column built from the parent and guardian fields.
 const CONFIG = {
   students: { title: "Students", noun: "student",
-    table: ["admission_no", "full_name", "class_id", "contacts"],
+        table: ["admission_no", "full_name", "class_id", "contacts", "status"],
     fields: [
     ["admission_no", "Admission no.", "text", true, 20],
     ["full_name", "Full name", "text", true, 100],
@@ -113,11 +113,11 @@ function contactsText(r) {
 
 // The columns shown in the list
 const fieldMap = Object.fromEntries(cfg.fields.map((f) => [f[0], f]));
-const COLS = (cfg.table || cfg.fields.map((f) => f[0])).map((k) =>
-  k === "contacts"
-    ? { label: "Parents / guardian", get: contactsText, wrap: true }
-    : { label: fieldMap[k][1], get: (r) => disp(r, fieldMap[k]), wrap: false });
-
+const COLS = (cfg.table || cfg.fields.map((f) => f[0])).map((k) => {
+  if (k === "contacts") return { label: "Parents / guardian", get: contactsText, wrap: true };
+  if (k === "status") return { label: "Status", get: (r) => (r.status === "left" ? "Left school" : "Active"), wrap: false };
+  return { label: fieldMap[k][1], get: (r) => disp(r, fieldMap[k]), wrap: false };
+});
 async function options(source) {
   if (!optionCache[source]) {
     const r = await apiFetch("/api/admin/" + source);
@@ -137,11 +137,13 @@ function buildTabs() {
     $("tabs").appendChild(a);
   });
 
-    if (res === "students") {
-    const imp = document.createElement("a");
-    imp.href = "import.html";
-    imp.textContent = "Import list";
-    $("tabs").appendChild(imp);
+      if (res === "students") {
+    [["import.html", "Import list"], ["promote.html", "Move or promote"]].forEach(([href, label]) => {
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = label;
+      $("tabs").appendChild(a);
+    });
   }
   const tr = document.createElement("tr");
   COLS.forEach((c) => {
