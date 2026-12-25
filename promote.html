@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Move students · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title">Move or promote students</h1>
+  <p><a href="manage.html?r=students">← Back to students</a></p>
+  <p class="muted">Choose the class they are in now, tick who is moving, pick the destination and tap Move. Attendance and homework history stays with each student.</p>
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <section>
+    <h2>1. From</h2>
+    <div class="toolbar">
+      <select class="search" id="from" aria-label="From"></select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th><label class="check"><input type="checkbox" id="all" aria-label="Select all"></label></th>
+          <th>Admission no.</th><th>Student</th><th>Details</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Move the ticked students to</h2>
+    <div class="form-card">
+      <label class="field">Destination
+        <select id="to"></select>
+      </label>
+      <div id="leftFields" hidden>
+        <label class="field">Date they left
+          <input type="date" id="leftOn">
+        </label>
+        <label class="field">Reason (optional)
+          <input id="leftReason" maxlength="200" placeholder="e.g. transferred to another school">
+        </label>
+      </div>
+      <button class="btn btn-dark" id="moveBtn" type="button">Move</button>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/promote.js" defer></script>
+</body>
+</html>
