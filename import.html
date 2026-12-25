@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Import students · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title">Import students</h1>
+  <p><a href="manage.html?r=students">← Back to students</a></p>
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <section>
+    <h2>1. Prepare your list</h2>
+    <p class="muted">Save your spreadsheet as CSV. The first row holds the column names. Each student needs an <b>admission_no</b>, a <b>full_name</b> and at least one parent or guardian with a name and phone. The <b>class</b> must match an existing class name exactly. Delete the sample row from the template.</p>
+    <button class="btn btn-outline" id="tplBtn" type="button">Download template</button>
+    <p class="muted" id="classNote"></p>
+  </section>
+
+  <section>
+    <h2>2. Add your list</h2>
+    <label class="field">Choose a CSV file
+      <input type="file" id="file" accept=".csv,text/csv,text/plain">
+    </label>
+    <label class="field">Or paste it here
+      <textarea id="text" rows="8" spellcheck="false"></textarea>
+    </label>
+    <div class="form-actions">
+      <button class="btn btn-yellow" id="checkBtn" type="button">Check</button>
+      <button class="btn btn-dark" id="importBtn" type="button" disabled>Import</button>
+    </div>
+  </section>
+
+  <section id="resultSection" hidden>
+    <h2>Result</h2>
+    <p id="summary"></p>
+    <div class="table-wrap" id="errWrap" hidden>
+      <table>
+        <thead><tr><th>Row</th><th>Problem</th></tr></thead>
+        <tbody id="errBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/import.js" defer></script>
+</body>
+</html>
