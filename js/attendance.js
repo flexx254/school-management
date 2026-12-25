@@ -49,6 +49,7 @@ function syncRow(ref) {
   const st = ref.sel.value;
   ref.reason.hidden = st === "present";
   ref.permWrap.hidden = st !== "absent";
+  ref.callBox.hidden = st === "present";
 }
 
 async function loadRegister() {
@@ -69,7 +70,18 @@ async function loadRegister() {
     if (!data.students.length) { emptyRow(tbody, 3, "No students in this class yet."); return; }
     data.students.forEach((s) => {
       const tr = document.createElement("tr");
-      tr.appendChild(cell(s.full_name));
+            const nameCell = cell(s.full_name, "wrap");
+      const callBox = document.createElement("div");
+      callBox.className = "callbox";
+      (s.contacts || []).forEach((c, i) => {
+        if (i) callBox.append(" · ");
+        const a = document.createElement("a");
+        a.href = "tel:" + String(c.phone).replace(/[^0-9+]/g, "");
+        a.textContent = c.relation + ": " + c.name + " " + c.phone;
+        callBox.appendChild(a);
+      });
+      nameCell.appendChild(callBox);
+      tr.appendChild(nameCell);
 
       const c1 = document.createElement("td");
       const sel = document.createElement("select");
@@ -101,7 +113,7 @@ async function loadRegister() {
       permWrap.append(chk, "Permission granted");
       c2.append(reason, permWrap);
 
-      const ref = { id: s.id, sel, reason, chk, permWrap };
+            const ref = { id: s.id, sel, reason, chk, permWrap, callBox };
       sel.addEventListener("change", () => syncRow(ref));
       syncRow(ref);
       refs.push(ref);
