@@ -120,3 +120,5 @@ td.wrap{white-space:normal;max-width:none;overflow:visible}
 
 .multi{margin-bottom:16px;font-weight:500;font-size:.92rem}
 .multi small{display:block;margin-top:4px}
+a[href^="tel:"]{text-decoration:underline;color:var(--green)}
+.callbox{font-size:.82rem;margin-top:4px}
