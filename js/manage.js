@@ -136,6 +136,13 @@ function buildTabs() {
     if (k === res) a.className = "active";
     $("tabs").appendChild(a);
   });
+
+    if (res === "students") {
+    const imp = document.createElement("a");
+    imp.href = "import.html";
+    imp.textContent = "Import list";
+    $("tabs").appendChild(imp);
+  }
   const tr = document.createElement("tr");
   COLS.forEach((c) => {
     const th = document.createElement("th");
