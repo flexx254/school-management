@@ -63,6 +63,28 @@
     </div>
   </section>
 
+    <section id="tab-fees" hidden>
+    <div class="toolbar">
+      <select class="search" id="feeTerm" aria-label="Term"></select>
+    </div>
+    <div class="stats" id="feeStats"></div>
+    <p class="muted" id="feeNote"></p>
+    <h2>Fees this term</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fee</th><th class="num">Charged</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead>
+        <tbody id="feeItems"></tbody>
+      </table>
+    </div>
+    <h2>Payments received</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Receipt</th><th>Date</th><th>Fee</th><th>Method</th><th>Reference</th><th class="num">Amount</th></tr></thead>
+        <tbody id="feePays"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section id="tab-news" hidden>
     <div class="cards" id="newsList"></div>
   </section>
