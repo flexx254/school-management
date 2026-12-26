@@ -51,6 +51,7 @@ async function loadStaffView(role) {
     box.appendChild(card("manage.html?r=" + key, data[key], label));
   });
   if (role === "admin") box.appendChild(card("admin.html", "Admin", "Attendance and staff"));
+  if (role === "admin") box.appendChild(card("fees.html", "Fees", "Charges and payments"));
 }
 
 async function loadTeacherView(info) {
