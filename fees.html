@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School fees · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title">School fees</h1>
+  <p><a href="dashboard.html">← Back to staff area</a></p>
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <div class="toolbar">
+    <select class="search" id="term" aria-label="Term"></select>
+    <select class="search" id="cls" aria-label="Class"></select>
+  </div>
+
+  <section>
+    <h2>Fee statement by student</h2>
+    <p class="muted" id="note"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Student</th><th class="num">Charged</th><th class="num">Paid</th>
+          <th class="num">Balance</th><th class="num">Arrears b/f</th><th class="num">Total due</th><th></th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+        <tfoot id="tfoot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Charge a fee</h2>
+    <form class="form-card" id="chargeForm" novalidate>
+      <label class="field">Fee name
+        <input id="category" list="cats" maxlength="40" placeholder="Tuition, Food, Trip, Skating…" autocomplete="off">
+        <datalist id="cats"></datalist>
+      </label>
+      <label class="field">Amount per student (KSh)
+        <input id="amount" inputmode="numeric" maxlength="10" placeholder="25000">
+      </label>
+      <label class="field">Charge
+        <select id="target"></select>
+      </label>
+      <button class="btn btn-dark" id="chargeBtn" type="submit">Charge</button>
+      <p class="muted">For a fee only some students pay, such as a trip or skating, open the student and add it there.</p>
+    </form>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/fees.js" defer></script>
+</body>
+</html>
