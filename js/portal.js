@@ -1,7 +1,7 @@
 requireParent();
 
 const $ = (id) => document.getElementById(id);
-const TABS = ["overview", "homework", "attendance", "news"];
+const TABS = ["overview", "homework", "attendance", "fees", "news"];
 let news = [];
 
 function problem(text) {
