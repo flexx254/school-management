@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student fees · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title" id="title">Student fees</h1>
+  <p><a href="fees.html">← Back to fee statements</a></p>
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <div class="toolbar">
+    <select class="search" id="term" aria-label="Term"></select>
+  </div>
+  <div class="stats" id="stats"></div>
+
+  <section>
+    <h2>Fees this term</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fee</th><th class="num">Charged</th><th class="num">Paid</th><th class="num">Balance</th><th></th></tr></thead>
+        <tbody id="items"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="paySection" hidden>
+    <h2 id="payTitle">Record a payment</h2>
+    <form class="form-card" id="payForm" novalidate>
+      <label class="field">Amount paid (KSh)
+        <input id="payAmount" inputmode="numeric" maxlength="10">
+      </label>
+      <label class="field">Date paid
+        <input type="date" id="payDate">
+      </label>
+      <label class="field">Method
+        <select id="payMethod">
+          <option>Cash</option><option>M-Pesa</option><option>Bank</option><option>Cheque</option><option>Other</option>
+        </select>
+      </label>
+      <label class="field">Reference (M-Pesa code, cheque no.)
+        <input id="payRef" maxlength="40">
+      </label>
+      <div class="form-actions">
+        <button class="btn btn-dark" id="payBtn" type="submit">Save payment</button>
+        <button class="btn btn-outline" id="payCancel" type="button">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h2>Add a fee for this student</h2>
+    <form class="form-card" id="addForm" novalidate>
+      <label class="field">Fee name
+        <input id="category" list="cats" maxlength="40" placeholder="Trip, Skating…" autocomplete="off">
+        <datalist id="cats"></datalist>
+      </label>
+      <label class="field">Amount (KSh)
+        <input id="amount" inputmode="numeric" maxlength="10">
+      </label>
+      <button class="btn btn-dark" id="addBtn" type="submit">Add fee</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Payments</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Receipt</th><th>Date</th><th>Fee</th><th>Method</th><th>Reference</th><th class="num">Amount</th><th></th></tr></thead>
+        <tbody id="pays"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/fee-student.js" defer></script>
+</body>
+</html>
