@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report card setup · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title">Report card setup</h1>
+  <p><a href="dashboard.html">← Back to staff area</a></p>
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <section>
+    <h2>1. CBC level of each grade</h2>
+    <p class="muted">Pre-Primary and Lower Primary report with four levels (EE, ME, AE, BE). Upper Primary and Junior School report with scores and eight sub-levels (EE1 to BE2). Where a level is suggested from the grade's name, tap Save to confirm it.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Grade</th><th>CBC level</th><th></th></tr></thead>
+        <tbody id="gradeBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Learning areas for each level</h2>
+    <p class="muted">These come pre-filled. Check them against the current Ministry of Education list, and add or remove areas to match. Removing an area also deletes the marks already entered for it.</p>
+    <div id="areas"></div>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/report-setup.js" defer></script>
+</body>
+</html>
