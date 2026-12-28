@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report card · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <p class="no-print"><a id="back" href="reports.html">← Back to report cards</a></p>
+  <p class="msg" id="msg" role="status" hidden></p>
+  <div class="toolbar">
+    <select class="search" id="term" aria-label="Term"></select>
+    <button class="btn btn-outline" id="printBtn" type="button">Print</button>
+  </div>
+  <p class="muted no-print" id="status"></p>
+
+  <div class="report" id="card"></div>
+
+  <section class="no-print">
+    <h2>Remarks and ratings</h2>
+    <form class="form-card" id="form" novalidate>
+      <label class="field">Class teacher's remarks
+        <textarea id="tRemarks" maxlength="500"></textarea>
+      </label>
+      <div id="officeFields">
+        <label class="field">Head teacher's remarks
+          <textarea id="hRemarks" maxlength="500"></textarea>
+        </label>
+        <label class="field">Next term opens
+          <input type="date" id="nextTerm">
+        </label>
+      </div>
+      <h3>Core competencies</h3>
+      <div id="comps"></div>
+      <h3>Values</h3>
+      <div id="vals"></div>
+      <button class="btn btn-dark" id="saveBtn" type="submit">Save</button>
+    </form>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/report-render.js" defer></script>
+<script src="js/report-card.js" defer></script>
+</body>
+</html>
