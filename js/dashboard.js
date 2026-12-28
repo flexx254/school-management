@@ -52,6 +52,8 @@ async function loadStaffView(role) {
   });
   if (role === "admin") box.appendChild(card("admin.html", "Admin", "Attendance and staff"));
   if (role === "admin") box.appendChild(card("fees.html", "Fees", "Charges and payments"));
+    box.appendChild(card("reports.html", "Report cards", "Marks and CBC reports"));
+  if (role === "admin") box.appendChild(card("report-setup.html", "Report setup", "CBC levels and learning areas"));
 }
 
 async function loadTeacherView(info) {
