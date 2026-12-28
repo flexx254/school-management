@@ -81,10 +81,11 @@ async function loadTeacherView(info) {
     tr.appendChild(cell(c.students));
     const act = document.createElement("td");
     act.className = "row-actions";
-    act.append(
+        act.append(
       link("roster.html?c=" + c.id, "Students"), " ",
       link("attendance.html?c=" + c.id, "Attendance"), " ",
-      link("homework.html?c=" + c.id, "Homework")
+      link("homework.html?c=" + c.id, "Homework"), " ",
+      link("reports.html?c=" + c.id, "Report cards")
     );
     tr.appendChild(act);
     tbody.appendChild(tr);
