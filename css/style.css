@@ -126,3 +126,16 @@ a[href^="tel:"]{text-decoration:underline;color:var(--green)}
 td.num,th.num{text-align:right;white-space:nowrap}
 tfoot td{font-weight:700;border-top:2px solid var(--border)}
 .due{color:var(--danger);font-weight:700}
+
+.report{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+.report h2{margin:0}
+.rc-total{font-weight:700}
+@media print{
+  .site-header,footer,.skip,.no-print,.toolbar,.tabs{display:none!important}
+  html,body{background:#fff!important;color:#000!important}
+  main{max-width:none;padding:0}
+  .report{border:0;padding:0}
+  .table-wrap{border:1px solid #999;overflow:visible}
+  th{background:#eee!important}
+  td{white-space:normal;max-width:none}
+}
