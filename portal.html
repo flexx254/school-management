@@ -23,6 +23,7 @@
     <a href="#homework" data-tab="homework">Homework</a>
     <a href="#attendance" data-tab="attendance">Attendance</a>
     <a href="#fees" data-tab="fees">Fees</a>
+    <a href="#reports" data-tab="reports">Report cards</a>
     <a href="#news" data-tab="news">News</a>
   </nav>
 
@@ -85,9 +86,19 @@
     </div>
   </section>
 
+    <section id="tab-reports" hidden>
+    <div class="toolbar">
+      <select class="search" id="repTerm" aria-label="Term"></select>
+      <button class="btn btn-outline" id="repPrint" type="button" hidden>Print</button>
+    </div>
+    <p class="muted" id="repNote"></p>
+    <div class="report" id="repCard"></div>
+    </section>
+
   <section id="tab-news" hidden>
     <div class="cards" id="newsList"></div>
   </section>
+  
 
   <section>
     <h2>Add another child</h2>
@@ -106,6 +117,8 @@
 <script src="js/layout.js" defer></script>
 <script src="js/ui.js" defer></script>
 <script src="js/portal-fees.js" defer></script>
+<script src="js/report-render.js" defer></script>
+<script src="js/portal-reports.js" defer></script>
 <script src="js/portal.js" defer></script>
 </body>
 </html>
