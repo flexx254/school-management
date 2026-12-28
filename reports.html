@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report cards · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title">Report cards</h1>
+  <p><a href="dashboard.html">← Back to staff area</a></p>
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <div class="toolbar">
+    <select class="search" id="term" aria-label="Term"></select>
+    <select class="search" id="cls" aria-label="Class"></select>
+  </div>
+  <p class="muted" id="info"></p>
+
+  <section>
+    <h2>Enter marks</h2>
+    <div class="toolbar">
+      <select class="search" id="area" aria-label="Learning area"></select>
+      <button class="btn btn-yellow" id="marksBtn" type="button">Enter marks for this area</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Students</h2>
+    <div class="toolbar" id="pubBar" hidden>
+      <button class="btn btn-dark" id="pubBtn" type="button">Publish all to parents</button>
+      <button class="btn btn-outline" id="unpubBtn" type="button">Unpublish all</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Marks entered</th><th>Status</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/reports.js" defer></script>
+</body>
+</html>
