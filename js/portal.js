@@ -202,6 +202,7 @@ async function loadChild() {
     renderHomework(hw);
     renderAttendance(att);
         if (typeof renderFees === "function") renderFees(sid);
+            if (typeof renderReports === "function") renderReports(sid);
   } catch (e) {
     if (e.message !== "Session expired") problem(e.message);
   }
