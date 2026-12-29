@@ -68,15 +68,24 @@
       });
 
       note.textContent = d.items.length
-        ? "Balances update when the school office records a payment. Contact the school office with any question."
+        ? "Balances update when the school office records a payment. Tap a receipt number to print or download it."
         : "No fees have been charged for " + d.term.name + " yet.";
 
       if (!d.items.length) empty(items, 4, "No fees this term.");
       d.items.forEach((i) => items.appendChild(row([i.category, KSH(i.amount), KSH(i.paid), KSH(i.balance)], [1, 2, 3])));
 
       if (!d.payments.length) empty(pays, 6, "No payments received this term.");
-      d.payments.forEach((p) => pays.appendChild(
-        row([p.receipt, p.paid_on, p.category, p.method || "–", p.reference || "–", KSH(p.amount)], [5])));
+      d.payments.forEach((p) => {
+        const tr = make("tr");
+        const first = make("td");
+        const a = make("a", "", p.receipt);
+        a.href = "receipt.html?as=parent&s=" + encodeURIComponent(sid) + "&p=" + encodeURIComponent(p.id);
+        first.appendChild(a);
+        tr.appendChild(first);
+        [p.paid_on, p.category, p.method || "–", p.reference || "–"].forEach((v) => tr.appendChild(make("td", "", v)));
+        tr.appendChild(make("td", "num", KSH(p.amount)));
+        pays.appendChild(tr);
+      });
     } catch (e) {
       if (e.message !== "Session expired") note.textContent = e.message;
     }
