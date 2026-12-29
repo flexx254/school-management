@@ -214,9 +214,13 @@ $("payForm").addEventListener("submit", async (e) => {
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { show(d.error || "Could not save the payment.", true); return; }
-    show("Payment recorded. Receipt " + d.receipt + ".", false);
-    $("paySection").hidden = true;
+        $("paySection").hidden = true;
     payItem = null;
+    if (confirm("Payment recorded. Receipt " + d.receipt + ". Open the receipt to print or download it?")) {
+      location.href = "receipt.html?p=" + d.id;
+      return;
+    }
+    show("Payment recorded. Receipt " + d.receipt + ".", false);
     load();
   } catch (e2) { fail(e2); }
   finally { $("payBtn").disabled = false; }
