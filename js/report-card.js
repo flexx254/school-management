@@ -108,7 +108,22 @@ $("form").addEventListener("submit", async (e) => {
 
 $("term").addEventListener("change", () => { termId = parseInt($("term").value, 10); load(); });
 $("printBtn").addEventListener("click", () => window.print());
-
+$("pdfBtn").addEventListener("click", async () => {
+  $("pdfBtn").disabled = true;
+  try {
+    const r = await apiFetch("/api/admin/reports/student/" + sid + "/pdf?term=" + encodeURIComponent(termId));
+    if (!r.ok) { show(await errorText(r, "Could not create the PDF. Use Print, then choose Save as PDF."), true); return; }
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "report-card-" + sid + ".pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (e) { fail(e); }
+  finally { $("pdfBtn").disabled = false; }
+});
 (async function () {
   try { if (await loadTerms()) load(); } catch (e) { fail(e); }
 })();
