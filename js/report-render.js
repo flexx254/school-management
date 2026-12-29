@@ -30,7 +30,8 @@ function renderReportCard(box, d) {
     return wrap;
   };
 
-  box.appendChild(el("h2", "", SCHOOL_NAME));
+    box.appendChild(el("h2", "", d.school || SCHOOL_NAME));
+  if (d.contact) box.appendChild(el("p", "muted", d.contact));
   box.appendChild(el("p", "muted", "Learner Progress Report · " + d.term.name + (d.level_label ? " · " + d.level_label : "")));
 
   box.appendChild(table(null, [
