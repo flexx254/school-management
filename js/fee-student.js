@@ -137,7 +137,12 @@ async function load() {
     if (!d.payments.length) emptyRow(pays, 7, "No payments recorded this term.");
     d.payments.forEach((p) => {
       const tr = document.createElement("tr");
-      tr.appendChild(cell(p.receipt));
+            const rc = document.createElement("td");
+      const ra = document.createElement("a");
+      ra.href = "receipt.html?p=" + p.id;
+      ra.textContent = p.receipt;
+      rc.appendChild(ra);
+      tr.appendChild(rc);
       tr.appendChild(cell(p.paid_on));
       tr.appendChild(cell(p.category, "wrap"));
       tr.appendChild(cell(p.method || "–"));
