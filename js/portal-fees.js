@@ -54,9 +54,11 @@
       const stats = $("feeStats");
       const items = $("feeItems");
       const pays = $("feePays");
+      const struct = $("feeStruct");
       stats.textContent = "";
       items.textContent = "";
       pays.textContent = "";
+      struct.textContent = "";
       if (!term) { note.textContent = "No term has been set up yet."; return; }
       const d = await json("/api/parent/children/" + sid + "/fees?term=" + encodeURIComponent(term));
 
@@ -70,6 +72,10 @@
       note.textContent = d.items.length
         ? "Balances update when the school office records a payment. Tap a receipt number to print or download it."
         : "No fees have been charged for " + d.term.name + " yet.";
+
+      if (!d.structure.length) empty(struct, 4, "The school hasn't published this term's fees yet.");
+      d.structure.forEach((e) => struct.appendChild(
+        row([e.category, KSH(e.amount), e.kind === "optional" ? "Optional" : "Compulsory", e.charged ? "Yes" : "No"], [1])));
 
       if (!d.items.length) empty(items, 4, "No fees this term.");
       d.items.forEach((i) => items.appendChild(row([i.category, KSH(i.amount), KSH(i.paid), KSH(i.balance)], [1, 2, 3])));
