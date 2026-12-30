@@ -35,6 +35,12 @@
       <label class="field">Amount paid (KSh)
         <input id="payAmount" inputmode="numeric" maxlength="10">
       </label>
+      <label class="field">Paid by
+        <select id="payBy"></select>
+      </label>
+      <label class="field" id="payOtherWrap" hidden>Name of the person paying
+        <input id="payOther" maxlength="70">
+      </label>
       <label class="field">Date paid
         <input type="date" id="payDate">
       </label>
@@ -56,13 +62,10 @@
   <section>
     <h2>Add a fee for this student</h2>
     <form class="form-card" id="addForm" novalidate>
-      <label class="field">Fee name
-        <input id="category" list="cats" maxlength="40" placeholder="Trip, Skating…" autocomplete="off">
-        <datalist id="cats"></datalist>
+      <label class="field">Fee from this term's structure
+        <select id="feeSel"></select>
       </label>
-      <label class="field">Amount (KSh)
-        <input id="amount" inputmode="numeric" maxlength="10">
-      </label>
+      <p class="muted" id="optNote"></p>
       <button class="btn btn-dark" id="addBtn" type="submit">Add fee</button>
     </form>
   </section>
