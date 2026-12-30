@@ -2,7 +2,6 @@ requireLogin();
 
 const $ = (id) => document.getElementById(id);
 const KSH = (n) => "KSh " + Number(n || 0).toLocaleString("en-KE");
-const DEFAULT_FEES = ["Tuition", "Food", "Trip", "Skating", "Transport", "Uniform", "Books"];
 let classes = [];
 
 // Teachers have their own page. The server decides who may use fees.
@@ -51,6 +50,29 @@ function fillTarget() {
   if (!c) return;
   sel.appendChild(opt("c:" + c.id, "Everyone in " + c.name));
   if (c.grade_id) sel.appendChild(opt("g:" + c.grade_id, "Everyone in " + (c.grade_name || "this grade")));
+}
+
+async function loadStructure() {
+  const sel = $("fee");
+  sel.textContent = "";
+  $("feeNote").textContent = "";
+  try {
+    const r = await apiFetch("/api/admin/fees/structure?term=" + encodeURIComponent($("term").value));
+    if (!r.ok) { show(await errorText(r, "Could not load the fee structure."), true); return; }
+    const d = await r.json();
+    if (!d.items.length) {
+      $("feeNote").textContent = "There is no fee structure for this term yet. Set it up first.";
+      $("chargeBtn").disabled = true;
+      return;
+    }
+    $("chargeBtn").disabled = false;
+    sel.appendChild(opt("all", "All compulsory fees (the whole structure)"));
+    d.items.forEach((e) => {
+      sel.appendChild(opt(e.id,
+        e.category + " · " + KSH(e.amount) + (e.grade_id ? " · " + e.grade_name : "") +
+        (e.kind === "optional" ? " · optional" : "")));
+    });
+  } catch (e) { fail(e); }
 }
 
 async function loadSummary() {
@@ -103,20 +125,6 @@ async function loadSummary() {
   } catch (e) { fail(e); }
 }
 
-async function loadCategories() {
-  let names = DEFAULT_FEES;
-  try {
-    const r = await apiFetch("/api/admin/fees/categories");
-    if (r.ok) {
-      const list = await r.json();
-      if (list.length) names = list;
-    }
-  } catch (e) {}
-  const dl = $("cats");
-  dl.textContent = "";
-  names.forEach((n) => { const o = document.createElement("option"); o.value = n; dl.appendChild(o); });
-}
-
 async function init() {
   try {
     const [t, c] = await Promise.all([apiFetch("/api/admin/terms"), apiFetch("/api/admin/classes")]);
@@ -132,34 +140,36 @@ async function init() {
     $("term").value = (cur || terms[0]).id;
     classes.forEach((x) => $("cls").appendChild(opt(x.id, x.name)));
     fillTarget();
-    loadCategories();
+    loadStructure();
     loadSummary();
   } catch (e) { fail(e); }
 }
 
-$("term").addEventListener("change", loadSummary);
+$("term").addEventListener("change", () => { loadStructure(); loadSummary(); });
 $("cls").addEventListener("change", () => { fillTarget(); loadSummary(); });
 
 $("chargeForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const category = $("category").value.trim();
-  const amount = $("amount").value.trim().replace(/,/g, "");
+  const fee = $("fee").value;
   const target = $("target").value;
-  if (!category) { show("Enter a fee name.", true); return; }
-  if (!/^[0-9]+$/.test(amount) || Number(amount) < 1) { show("Enter a whole amount in shillings.", true); return; }
-  const body = { term_id: $("term").value, category, amount };
+  if (!fee) { show("Choose a fee.", true); return; }
+  const body = { term_id: $("term").value };
   if (target.startsWith("c:")) body.class_id = target.slice(2);
   else body.grade_id = target.slice(2);
+  const all = fee === "all";
+  if (!all) body.structure_id = fee;
+  const what = $("fee").options[$("fee").selectedIndex].text;
   const who = $("target").options[$("target").selectedIndex].text;
-  if (!confirm("Charge " + category + " " + KSH(amount) + " to each of: " + who + "?")) return;
+  if (!confirm("Charge " + what + " to: " + who + "?")) return;
   $("chargeBtn").disabled = true;
   try {
-    const r = await apiFetch("/api/admin/fees/charge", { method: "POST", body: JSON.stringify(body) });
+    const r = await apiFetch(all ? "/api/admin/fees/apply" : "/api/admin/fees/charge", { method: "POST", body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) { show(d.error || "Could not charge the fee.", true); return; }
-    show("Charged " + d.created + " student(s)." + (d.skipped ? " " + d.skipped + " already had this fee." : ""), false);
-    $("chargeForm").reset();
-    loadCategories();
+    if (!r.ok) { show(d.error || "Could not charge the fees.", true); return; }
+    let text = "Added " + d.created + " fee line(s).";
+    if (d.skipped) text += " " + d.skipped + " student(s) already had it.";
+    if (d.other_grade) text += " " + d.other_grade + " student(s) skipped because the fee is for a different grade.";
+    show(text, false);
     loadSummary();
   } catch (e2) { fail(e2); }
   finally { $("chargeBtn").disabled = false; }
