@@ -141,6 +141,8 @@ async function load() {
       const ra = document.createElement("a");
       ra.href = "receipt.html?p=" + p.id;
       ra.textContent = p.receipt;
+      ra.className = "receipt-link";
+      ra.title = "Open receipt";
       rc.appendChild(ra);
       tr.appendChild(rc);
       tr.appendChild(cell(p.paid_on));
