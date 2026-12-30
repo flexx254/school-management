@@ -11,7 +11,7 @@
 <body>
 <main id="main">
   <h1 class="page-title">School fees</h1>
-  <p><a href="dashboard.html">← Back to staff area</a></p>
+  <p><a href="dashboard.html">← Back to staff area</a> · <a href="fee-structure.html">Set up this term's fee structure</a></p>
   <p class="msg" id="msg" role="status" hidden></p>
 
   <div class="toolbar">
@@ -35,20 +35,17 @@
   </section>
 
   <section>
-    <h2>Charge a fee</h2>
+    <h2>Charge fees</h2>
     <form class="form-card" id="chargeForm" novalidate>
-      <label class="field">Fee name
-        <input id="category" list="cats" maxlength="40" placeholder="Tuition, Food, Trip, Skating…" autocomplete="off">
-        <datalist id="cats"></datalist>
-      </label>
-      <label class="field">Amount per student (KSh)
-        <input id="amount" inputmode="numeric" maxlength="10" placeholder="25000">
+      <label class="field">Fee
+        <select id="fee"></select>
       </label>
       <label class="field">Charge
         <select id="target"></select>
       </label>
+      <p class="muted" id="feeNote"></p>
       <button class="btn btn-dark" id="chargeBtn" type="submit">Charge</button>
-      <p class="muted">For a fee only some students pay, such as a trip or skating, open the student and add it there.</p>
+      <p class="muted">Only fees in this term's fee structure can be charged. For an optional fee that only some students pay, such as swimming or skating, open the student and add it there.</p>
     </form>
   </section>
 </main>
