@@ -52,6 +52,7 @@ function render(d) {
   const rows = [
     ["Receipt no.", d.receipt],
     ["Date paid", d.paid_on],
+    ["Received from", d.paid_by || "–"],
     ["Student", d.student + " (" + d.admission_no + ")"],
     ["Class", d.class_name || "–"],
     ["Term", d.term],
@@ -77,7 +78,7 @@ function render(d) {
   table.appendChild(tb);
   wrap.appendChild(table);
   box.appendChild(wrap);
-  box.appendChild(el("p", "", "Received by: ______________________"));
+  box.appendChild(el("p", "", "Signed for the school: ______________________"));
   box.appendChild(el("p", "muted", "Thank you. Issued on " + d.issued_on + "."));
 }
 
