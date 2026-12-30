@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fee structure · Greenfield Academy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://drivers-backend-4spp.onrender.com;">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="main">
+  <h1 class="page-title">Fee structure</h1>
+  <p><a href="fees.html">← Back to school fees</a></p>
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <div class="toolbar">
+    <select class="search" id="term" aria-label="Term"></select>
+  </div>
+  <p class="muted">These are the fees available this term. Compulsory fees are charged to every student with one tap on the Fees page. Optional fees, like swimming or skating, are added only for students who take part. Changing an amount here does not change fees already charged.</p>
+
+  <section>
+    <h2>Fees this term</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fee</th><th>Grade</th><th class="num">Amount</th><th>Type</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Add a fee</h2>
+    <form class="form-card" id="addForm" novalidate>
+      <label class="field">Fee name
+        <input id="category" list="cats" maxlength="40" placeholder="Tuition, Swimming, Skating…" autocomplete="off">
+        <datalist id="cats"></datalist>
+      </label>
+      <label class="field">Amount (KSh)
+        <input id="amount" inputmode="numeric" maxlength="10">
+      </label>
+      <label class="field">Grade
+        <select id="grade"></select>
+      </label>
+      <label class="field">Type
+        <select id="kind">
+          <option value="compulsory">Compulsory (charged to everyone)</option>
+          <option value="optional">Optional (only for students who take part)</option>
+        </select>
+      </label>
+      <button class="btn btn-dark" id="addBtn" type="submit">Add fee</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Copy from another term</h2>
+    <div class="toolbar">
+      <select class="search" id="from" aria-label="Copy from"></select>
+      <button class="btn btn-outline" id="copyBtn" type="button">Copy into this term</button>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/layout.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/fee-structure.js" defer></script>
+</body>
+</html>
