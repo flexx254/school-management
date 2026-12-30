@@ -78,7 +78,8 @@
       d.payments.forEach((p) => {
         const tr = make("tr");
         const first = make("td");
-        const a = make("a", "", p.receipt);
+        const a = make("a", "receipt-link", p.receipt);
+        a.title = "Open receipt";
         a.href = "receipt.html?as=parent&s=" + encodeURIComponent(sid) + "&p=" + encodeURIComponent(p.id);
         first.appendChild(a);
         tr.appendChild(first);
