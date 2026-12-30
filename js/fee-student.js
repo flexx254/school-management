@@ -2,11 +2,11 @@ requireLogin();
 
 const $ = (id) => document.getElementById(id);
 const KSH = (n) => "KSh " + Number(n || 0).toLocaleString("en-KE");
-const DEFAULT_FEES = ["Tuition", "Food", "Trip", "Skating", "Transport", "Uniform", "Books"];
 const params = new URLSearchParams(location.search);
 const sid = parseInt(params.get("s"), 10);
 let termId = parseInt(params.get("t"), 10);
 let payItem = null;
+let contacts = [];
 if (!Number.isInteger(sid)) location.replace("fees.html");
 
 function myRole() {
@@ -71,6 +71,13 @@ function stat(big, label, cls) {
   return d;
 }
 
+function opt(value, text) {
+  const o = document.createElement("option");
+  o.value = value;
+  o.textContent = text;
+  return o;
+}
+
 function todayStr() {
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -83,12 +90,7 @@ async function loadTerms() {
   if (!terms.length) { show("Add a term first (Manage → Terms).", true); return false; }
   const sel = $("term");
   sel.textContent = "";
-  terms.forEach((t) => {
-    const o = document.createElement("option");
-    o.value = t.id;
-    o.textContent = t.name;
-    sel.appendChild(o);
-  });
+  terms.forEach((t) => sel.appendChild(opt(t.id, t.name)));
   const today = todayStr();
   const cur = terms.find((t) => t.start_date <= today && today <= t.end_date);
   if (!Number.isInteger(termId) || !terms.some((t) => t.id === termId)) termId = (cur || terms[0]).id;
@@ -96,11 +98,27 @@ async function loadTerms() {
   return true;
 }
 
+async function loadOptions() {
+  const sel = $("feeSel");
+  sel.textContent = "";
+  try {
+    const r = await apiFetch("/api/admin/fees/students/" + sid + "/options?term=" + encodeURIComponent(termId));
+    if (!r.ok) { show(await errorText(r, "Could not load the available fees."), true); return; }
+    const list = await r.json();
+    list.forEach((e) => sel.appendChild(opt(e.id,
+      e.category + " · " + KSH(e.amount) + (e.kind === "optional" ? " · optional" : ""))));
+    $("addBtn").disabled = !list.length;
+    $("optNote").textContent = list.length ? "" :
+      "Nothing more to add. Every fee in this term's structure for this student's grade is already on the statement, or the structure is empty (Fees → Fee structure).";
+  } catch (e) { fail(e); }
+}
+
 async function load() {
   try {
     const r = await apiFetch("/api/admin/fees/students/" + sid + "?term=" + encodeURIComponent(termId));
     if (!r.ok) { show(await errorText(r, "Could not load the statement."), true); return; }
     const d = await r.json();
+    contacts = d.contacts || [];
     $("title").textContent = d.student.full_name + " (" + d.student.admission_no + ")" +
       (d.student.class_name ? " · " + d.student.class_name : "") + (d.student.left ? " · left school" : "");
 
@@ -137,12 +155,12 @@ async function load() {
     if (!d.payments.length) emptyRow(pays, 7, "No payments recorded this term.");
     d.payments.forEach((p) => {
       const tr = document.createElement("tr");
-            const rc = document.createElement("td");
+      const rc = document.createElement("td");
       const ra = document.createElement("a");
       ra.href = "receipt.html?p=" + p.id;
-      ra.textContent = p.receipt;
       ra.className = "receipt-link";
       ra.title = "Open receipt";
+      ra.textContent = p.receipt;
       rc.appendChild(ra);
       tr.appendChild(rc);
       tr.appendChild(cell(p.paid_on));
@@ -157,7 +175,17 @@ async function load() {
       tr.appendChild(act);
       pays.appendChild(tr);
     });
+    loadOptions();
   } catch (e) { fail(e); }
+}
+
+function fillPayBy() {
+  const sel = $("payBy");
+  sel.textContent = "";
+  contacts.forEach((c) => sel.appendChild(opt(c.label, c.label)));
+  sel.appendChild(opt("__other", "Someone else…"));
+  $("payOther").value = "";
+  $("payOtherWrap").hidden = sel.value !== "__other";
 }
 
 function openPay(item) {
@@ -166,6 +194,7 @@ function openPay(item) {
   $("payAmount").value = item.balance;
   $("payDate").value = todayStr();
   $("payRef").value = "";
+  fillPayBy();
   $("paySection").hidden = false;
   $("payAmount").focus();
   $("paySection").scrollIntoView();
@@ -203,20 +232,27 @@ async function voidPayment(p) {
   } catch (e) { fail(e); }
 }
 
+$("payBy").addEventListener("change", () => { $("payOtherWrap").hidden = $("payBy").value !== "__other"; });
+
 $("payForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!payItem) return;
   const amount = $("payAmount").value.trim().replace(/,/g, "");
   if (!/^[0-9]+$/.test(amount) || Number(amount) < 1) { show("Enter a whole amount in shillings.", true); return; }
+  let paidBy = $("payBy").value;
+  if (paidBy === "__other") {
+    paidBy = $("payOther").value.trim();
+    if (!paidBy) { show("Enter the name of the person paying.", true); return; }
+  }
   $("payBtn").disabled = true;
   try {
     const r = await apiFetch("/api/admin/fees/items/" + payItem.id + "/payments", {
       method: "POST",
-      body: JSON.stringify({ amount, paid_on: $("payDate").value, method: $("payMethod").value, reference: $("payRef").value.trim() })
+      body: JSON.stringify({ amount, paid_on: $("payDate").value, method: $("payMethod").value, reference: $("payRef").value.trim(), paid_by: paidBy })
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { show(d.error || "Could not save the payment.", true); return; }
-        $("paySection").hidden = true;
+    $("paySection").hidden = true;
     payItem = null;
     if (confirm("Payment recorded. Receipt " + d.receipt + ". Open the receipt to print or download it?")) {
       location.href = "receipt.html?p=" + d.id;
@@ -232,17 +268,14 @@ $("payCancel").addEventListener("click", () => { $("paySection").hidden = true; 
 
 $("addForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const category = $("category").value.trim();
-  const amount = $("amount").value.trim().replace(/,/g, "");
-  if (!category) { show("Enter a fee name.", true); return; }
-  if (!/^[0-9]+$/.test(amount) || Number(amount) < 1) { show("Enter a whole amount in shillings.", true); return; }
+  const structureId = $("feeSel").value;
+  if (!structureId) { show("Choose a fee.", true); return; }
   $("addBtn").disabled = true;
   try {
     const r = await apiFetch("/api/admin/fees/students/" + sid + "/items", {
-      method: "POST", body: JSON.stringify({ term_id: termId, category, amount })
+      method: "POST", body: JSON.stringify({ term_id: termId, structure_id: structureId })
     });
     if (!r.ok) { show(await errorText(r, "Could not add the fee."), true); return; }
-    $("addForm").reset();
     show("Fee added.", false);
     load();
   } catch (e2) { fail(e2); }
@@ -257,9 +290,6 @@ $("term").addEventListener("change", () => {
 
 (async function () {
   try {
-    if (!(await loadTerms())) return;
-    const dl = $("cats");
-    DEFAULT_FEES.forEach((n) => { const o = document.createElement("option"); o.value = n; dl.appendChild(o); });
-    load();
+    if (await loadTerms()) load();
   } catch (e) { fail(e); }
 })();
