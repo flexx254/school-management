@@ -1,0 +1,11 @@
+Flask
+Flask-Cors
+Flask-JWT-Extended
+Flask-Limiter
+supabase
+bcrypt
+python-dotenv
+mailjet-rest
+Werkzeug
+gunicorn
+reportlab
